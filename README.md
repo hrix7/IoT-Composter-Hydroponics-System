@@ -52,3 +52,10 @@ The public code reconstructs the monitoring logic with example data. Original te
 ## Rights
 
 Copyright (c) 2026 Hritika Adhikary. All rights reserved. See [LICENSE](LICENSE).
+
+
+## Sensor rule validation
+
+Reject nonfinite/nonnumeric/bool/missing sensor values before returning an action status; finite numeric strings remain supported. Optional timestamp metadata must be string/null, without a freshness claim. CLI invalid JSON/read/value failures return exit 2 without measurements or decoder text. Inclusive ranges and valid-input actions remain unchanged. No live actuator control or hardware safety validation.
+
+Run `python3 -m unittest discover -s tests -v` and `python3 src/control_rules.py examples/reading.json`. Daily/push/PR checks use pinned actions and read-only permissions. The website hysteresis teaching policy remains a separate implementation.

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import json
+import math
 from pathlib import Path
 
 RANGES = {
@@ -11,12 +12,24 @@ RANGES = {
 }
 
 def evaluate(payload: dict) -> dict:
+    if not isinstance(payload,dict):
+        raise ValueError("Sensor payload must be an object")
+    if payload.get("timestamp") is not None and not isinstance(payload["timestamp"],str):
+        raise ValueError("Timestamp must be a string or null")
     actions = []
     checks = {}
     for field, (low, high) in RANGES.items():
         if field not in payload:
             raise ValueError(f"Missing sensor field: {field}")
-        value = float(payload[field])
+        raw = payload[field]
+        if isinstance(raw,bool) or not isinstance(raw,(int,float,str)):
+            raise ValueError(f"Invalid sensor value: {field}")
+        try:
+            value = float(raw)
+        except (ValueError,OverflowError):
+            raise ValueError(f"Invalid sensor value: {field}") from None
+        if not math.isfinite(value):
+            raise ValueError(f"Sensor value must be finite: {field}")
         checks[field] = {"value": value, "low": low, "high": high, "ok": low <= value <= high}
         if value < low:
             actions.append(f"Review {field}: below the configured range.")
@@ -30,5 +43,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("json_file")
     args = parser.parse_args()
-    data = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
-    print(json.dumps(evaluate(data), indent=2))
+    try:
+        data = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
+        result = evaluate(data)
+    except (OSError,ValueError):
+        parser.exit(2,"Invalid sensor record; no measurements are logged.\n")
+    print(json.dumps(result, indent=2, allow_nan=False))

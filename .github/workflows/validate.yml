@@ -1,0 +1,28 @@
+name: Sensor rule checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '29 14 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: sensor-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Full test suite
+        run: python -m unittest discover -s tests -v
+      - name: Evaluate original illustrative record
+        run: python src/control_rules.py examples/reading.json
