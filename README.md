@@ -59,3 +59,7 @@ Copyright (c) 2026 Hritika Adhikary. All rights reserved. See [LICENSE](LICENSE)
 Reject nonfinite/nonnumeric/bool/missing sensor values before returning an action status; finite numeric strings remain supported. Optional timestamp metadata must be string/null, without a freshness claim. CLI invalid JSON/read/value failures return exit 2 without measurements or decoder text. Inclusive ranges and valid-input actions remain unchanged. No live actuator control or hardware safety validation.
 
 Run `python3 -m unittest discover -s tests -v` and `python3 src/control_rules.py examples/reading.json`. Daily/push/PR checks use pinned actions and read-only permissions. The website hysteresis teaching policy remains a separate implementation.
+
+## Separate synthetic replay policy
+
+The src/replay_policy.py module replays timestamped illustrative readings with distinct-reading confirmation, high-temperature hysteresis, and missing/stale/future/repeated-record states. It does not alter control_rules.evaluate, contact sensors or actuate equipment. The examples/synthetic_temperature_replay.json file is an original teaching sequence, not measured data. Thresholds are teaching assumptions, not hardware safety limits. Run the full unittest suite before publication. Browser parity is verified separately in the portfolio.

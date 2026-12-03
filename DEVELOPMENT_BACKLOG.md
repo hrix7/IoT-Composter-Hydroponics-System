@@ -8,3 +8,7 @@ Reject nonfinite/nonnumeric/bool/missing sensor values before returning an actio
 
 1. Review source/schema parity with the separate website teaching replay; do not treat metadata strings as validated timestamps.
 2. Keep actual sensor calibration, device timestamps and actuator safeguards separate from these offline rules.
+
+## 2026-12-03
+
+Added separate tested Python synthetic high-temperature replay policy, preserving existing operator rules. Distinct timestamps, inclusive clear boundary, freshness and outage resets explicit; no actuation or measured hardware claim. Next: maintain Python/browser parity before adding scenario complexity.
